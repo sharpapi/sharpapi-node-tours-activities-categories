@@ -5,7 +5,9 @@
 ## 🎫 Categorize tours and activities — powered by SharpAPI AI.
 
 [![npm version](https://img.shields.io/npm/v/@sharpapi/sharpapi-node-tours-activities-categories.svg)](https://www.npmjs.com/package/@sharpapi/sharpapi-node-tours-activities-categories)
-[![License](https://img.shields.io/npm/l/@sharpapi/sharpapi-node-tours-activities-categories.svg)](https://github.com/sharpapi/sharpapi-node-client/blob/master/LICENSE.md)
+[![License](https://img.shields.io/npm/l/@sharpapi/sharpapi-node-tours-activities-categories.svg)](LICENSE)
+
+> **Deprecated:** this endpoint stops working on 2027-06-16.
 
 **SharpAPI Tours & Activities Categorization** automatically categorizes tours, excursions, and activities based on their descriptions. Perfect for travel and tourism platforms.
 
@@ -18,10 +20,11 @@
 3. [Usage](#usage)
 4. [API Documentation](#api-documentation)
 5. [Examples](#examples)
-6. [Use Cases](#use-cases)
-7. [API Endpoint](#api-endpoint)
-8. [Related Packages](#related-packages)
-9. [License](#license)
+6. [Error Handling](#error-handling)
+7. [Use Cases](#use-cases)
+8. [API Endpoint](#api-endpoint)
+9. [Related Packages](#related-packages)
+10. [License](#license)
 
 ---
 
@@ -59,7 +62,7 @@ const description = 'Guided mountain hiking tour with scenic views';
 async function processText() {
   try {
     // Submit processing job
-    const statusUrl = await service.categorizeTourActivity(description);
+    const statusUrl = await service.toursAndActivitiesProductCategories(description);
     console.log('Job submitted. Status URL:', statusUrl);
 
     // Fetch results (polls automatically until complete)
@@ -81,10 +84,15 @@ processText();
 
 The service provides methods for processing content asynchronously. All methods return a status URL for polling results.
 
+**Method:** `toursAndActivitiesProductCategories(productName, city?, country?, language?, maxQuantity?, voiceTone?, context?)`
+
 **Parameters:**
-- `content` (string, required): The content to process
+- `productName` (string, required): Product name or description
+- `city` (string, optional): City where the product is located
+- `country` (string, optional): Country where the product is located
 - `language` (string, optional): Output language
-- `voice_tone` (string, optional): Desired tone (e.g., professional, casual)
+- `maxQuantity` (number, optional): Maximum number of categories
+- `voiceTone` (string, optional): Tone of the category names
 - `context` (string, optional): Additional context for better results
 
 For complete API specifications, see the [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGseZ).
@@ -105,14 +113,19 @@ const { SharpApiToursActivitiesCategoriesService } = require('@sharpapi/sharpapi
 const service = new SharpApiToursActivitiesCategoriesService(process.env.SHARP_API_KEY);
 
 // Customize polling behavior if needed
-service.setApiJobStatusPollingInterval(10);  // Poll every 10 seconds
-service.setApiJobStatusPollingWait(180);     // Wait up to 3 minutes
+service.apiJobStatusPollingWait = 180; // Wait up to 3 minutes (seconds)
 
 // Use the service
 // ... (implementation depends on specific service)
 ```
 
 For more examples, visit the [Product Page](https://sharpapi.com/en/catalog/ai/travel-tourism-hospitality/tours-activities-product-categorization).
+
+---
+
+## Error Handling
+
+API errors throw `SharpApiError` (from `@sharpapi/sharpapi-node-core`) with `statusCode` and `message`; a 402 (quota too low) also has `estimatedWords` and `remainingWords`. `fetchResults()` resolves for failed jobs too, so check `job.getStatus()`; it throws a 408 when polling times out.
 
 ---
 
@@ -147,14 +160,14 @@ For detailed API specifications, refer to:
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE.md](LICENSE.md) file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 ---
 
 ## Support
 
 - **Documentation**: [SharpAPI.com Documentation](https://sharpapi.com/documentation)
-- **Issues**: [GitHub Issues](https://github.com/sharpapi/sharpapi-node-client/issues)
+- **Issues**: [GitHub Issues](https://github.com/sharpapi/sharpapi-node-tours-activities-categories/issues)
 - **Email**: contact@sharpapi.com
 
 ---

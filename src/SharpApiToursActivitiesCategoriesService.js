@@ -1,4 +1,14 @@
-const { SharpApiCoreService, SharpApiJobTypeEnum } = require('@sharpapi/sharpapi-node-core');
+const { SharpApiCoreService } = require('@sharpapi/sharpapi-node-core');
+const { name, version } = require('../package.json');
+
+const SUNSET_DATE = '2027-06-16';
+let deprecationWarned = false;
+
+function warnDeprecated() {
+  if (deprecationWarned) return;
+  deprecationWarned = true;
+  console.warn(`[${name}] This SharpAPI endpoint is deprecated and stops working on ${SUNSET_DATE}.`);
+}
 
 /**
  * Service for generating tours and activities product categories using SharpAPI.com
@@ -10,7 +20,7 @@ class SharpApiToursActivitiesCategoriesService extends SharpApiCoreService {
    * @param {string} [apiBaseUrl='https://sharpapi.com/api/v1'] - API base URL
    */
   constructor(apiKey, apiBaseUrl = 'https://sharpapi.com/api/v1') {
-    super(apiKey, apiBaseUrl, '@sharpapi/sharpapi-node-tours-activities-categories/1.0.1');
+    super(apiKey, apiBaseUrl, `${name}/${version}`);
   }
 
   /**
@@ -27,8 +37,10 @@ class SharpApiToursActivitiesCategoriesService extends SharpApiCoreService {
    * @param {string|null} voiceTone
    * @param {string|null} context
    * @returns {Promise<string>} - The status URL.
+   * @deprecated The endpoint stops working on 2027-06-16.
    */
   async toursAndActivitiesProductCategories(productName, city = null, country = null, language = null, maxQuantity = null, voiceTone = null, context = null) {
+    warnDeprecated();
     const data = { content: productName };
     if (city) data.city = city;
     if (country) data.country = country;
@@ -37,7 +49,7 @@ class SharpApiToursActivitiesCategoriesService extends SharpApiCoreService {
     if (voiceTone) data.voice_tone = voiceTone;
     if (context) data.context = context;
 
-    const response = await this.makeRequest('POST', SharpApiJobTypeEnum.TTH_TA_PRODUCT_CATEGORIES.url, data);
+    const response = await this.makeRequest('POST', '/tth/ta_product_categories', data);
     return this.parseStatusUrl(response);
   }
 }
